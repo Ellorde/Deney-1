@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MetinAnaliz" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>MetinAnaliz Lab — Türkçe İnsan &amp; Yapay Zekâ Metin Analiz Platformu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <button class="admin-entry-btn no-print" id="sidebar-admin-btn" title="Yönetici Panelini Aç">
+        <span class="admin-lock-icon">🔒</span>
+        <span>Yönetici Paneli</span>
+      </button>
+
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div class="brand-text">
+          <strong>MetinAnaliz Lab</strong>
+          <span>Gemini API Araştırma Platformu</span>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Analiz Modülleri</div>
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-module="input">
+          <span class="nav-num">1</span>
+          <span>Metin Giriş &amp; Tahmin</span>
+        </button>
+        <button class="nav-item" data-module="lexical">
+          <span class="nav-num">2</span>
+          <span>Sözcük Varlığı Analizi</span>
+        </button>
+        <button class="nav-item" data-module="sentence">
+          <span class="nav-num">3</span>
+          <span>Cümle &amp; Anlatım Analizi</span>
+        </button>
+        <button class="nav-item" data-module="expression">
+          <span class="nav-num">4</span>
+          <span>Anlatım &amp; Özgünlük</span>
+        </button>
+        <button class="nav-item" data-module="classification">
+          <span class="nav-num">5</span>
+          <span>İnsan-YZ Sınıflandırma</span>
+          <span class="nav-badge" id="nav-ai-badge">—</span>
+        </button>
+      </nav>
+
+      <div class="nav-section-label" style="margin-top:10px;">Karşılaştırma &amp; Rapor</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-module="compare">
+          <span class="nav-num">6</span>
+          <span>Karşılaştırmalı Analiz</span>
+        </button>
+        <button class="nav-item" data-module="history">
+          <span class="nav-num">↺</span>
+          <span>Geçmiş</span>
+          <span class="nav-badge" id="nav-history-badge">0</span>
+        </button>
+        <button class="nav-item" data-module="survey">
+          <span class="nav-num">7</span>
+          <span>Öğrenci Tutum Anketi</span>
+          <span class="nav-badge" id="nav-survey-badge">0</span>
+        </button>
+        <button class="nav-item" data-module="report">
+          <span class="nav-num">8</span>
+          <span>Raporlama &amp; Dışa Aktarım</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="api-status-card">
+          <div class="api-status-row">
+            <span class="status-dot" id="api-status-dot"></span>
+            <span id="api-status-label">Yerel Ön Analiz Modu</span>
+          </div>
+          <div class="api-status-sub" id="api-status-sub">
+            Gemini API anahtarı girerek <strong>gemini-4-hydrogen</strong> &amp; <strong>gemini-decision-2</strong> ile canlı analiz açın.
+          </div>
+          <button class="btn btn-sm btn-soft mt-12" style="margin-top:4px;" id="open-api-modal-btn">
+            Gemini API Ayarları
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-sm admin-mobile-btn no-print" id="mobile-admin-btn" title="Yönetici Paneli" aria-label="Yönetici Paneli">🔒</button>
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menü">☰</button>
+          <div style="min-width:0;">
+            <h1 class="page-title" id="page-title">1. Metin Giriş ve Analiz Modülü</h1>
+            <p class="page-subtitle" id="page-subtitle">Metninizi yapıştırın veya dosya yükleyin, başlık belirleyip otomatik analizi başlatın.</p>
+          </div>
+        </div>
+        <div class="topbar-actions no-print">
+          <button class="greeting-pill" id="user-greeting-btn" title="Profili görüntüle veya yeni kullanıcı kaydet">
+            <span class="greeting-prefix">Merhaba,</span> <strong id="user-greeting-name">Misafir</strong>
+          </button>
+          <span class="pill desktop-only" id="active-engine-pill">Yerel Demo</span>
+          <button class="btn btn-sm desktop-only" id="phone-preview-btn" title="Bilgisayarda telefon ekranı görünümünü aç">📱 Telefon</button>
+          <button class="btn btn-sm desktop-only" id="topbar-export-btn" title="Araştırma verilerini Excel olarak indir">Excel</button>
+        </div>
+      </header>
+
+      <!-- Mobile Segmented Sub-tabs for Linguistic Modules (2, 3, 4) -->
+      <div class="mobile-subtabs no-print" id="mobile-subtabs" aria-label="Dilbilimsel Analiz Alt Sekmeleri">
+        <button class="subtab-btn" data-module="lexical">Sözcük</button>
+        <button class="subtab-btn" data-module="sentence">Cümle</button>
+        <button class="subtab-btn" data-module="expression">Anlatım</button>
+      </div>
+
+      <main class="content">
+        <!-- MODULE 1: METİN GİRİŞ VE ANALİZ -->
+        <section class="module-panel active" id="panel-input">
+          <div class="sample-bar">
+            <span style="font-size:12px;font-weight:600;color:var(--text-muted);">Hızlı Örnekler:</span>
+            <button class="btn btn-sm" data-sample="human">İnsan Yazımı (Edebi)</button>
+            <button class="btn btn-sm" data-sample="ai">Yapay Zekâ Tarzı</button>
+            <button class="btn btn-sm" data-sample="hybrid">Karma Öğrenci Metni</button>
+            <button class="btn btn-sm" id="clear-input-btn">Temizle</button>
+          </div>
+
+          <div class="grid grid-asymmetric">
+            <!-- Left: Text Input & Upload -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">İncelenecek Metin</h2>
+                  <p class="card-desc">Analiz öncesinde kelime, cümle ve paragraf sayıları anlık olarak hesaplanır.</p>
+                </div>
+                <span class="pill pill-teal" id="file-loaded-pill" style="display:none;"></span>
+              </div>
+
+              <div class="dropzone mb-12" id="dropzone">
+                <div class="dropzone-info">
+                  <strong>Dosya sürükleyip bırakın</strong> veya seçin &mdash; <code>.txt</code>, <code>.md</code>, <code>.csv</code> veya <code>.pdf</code> (Gemini API ile okunur)
+                </div>
+                <button type="button" class="btn btn-sm" id="pick-file-btn">Dosya Seç</button>
+                <input type="file" id="file-input" accept=".txt,.md,.csv,.json,.pdf" hidden />
+              </div>
+
+              <textarea
+                id="source-text"
+                class="textarea textarea-main"
+                placeholder="Analiz etmek istediğiniz Türkçe metni buraya yapıştırın veya yukarıdan dosya yükleyin..."
+              ></textarea>
+
+              <div class="pre-stats-strip" id="pre-stats-strip">
+                <div class="pre-stat">Kelime: <strong id="pre-words">0</strong></div>
+                <div class="pre-stat">Cümle: <strong id="pre-sentences">0</strong></div>
+                <div class="pre-stat">Paragraf: <strong id="pre-paragraphs">0</strong></div>
+                <div class="pre-stat">Karakter: <strong id="pre-chars">0</strong></div>
+                <div class="pre-stat">Tahmini Okuma: <strong id="pre-read">0 dk</strong></div>
+              </div>
+            </div>
+
+            <!-- Right: User Prediction & Trigger -->
+            <div class="card card-warm">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Kullanıcı Ön Tahmini</h2>
+                  <p class="card-desc">Bu metnin yüzde kaç yapay zekâ tarafından oluşturulduğunu ve gerekçenizi yazın.</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="slider-wrap">
+                  <div class="slider-header">
+                    <label for="user-prediction-range">Yapay Zekâ Üretimi Tahmininiz</label>
+                    <span class="slider-value" id="user-prediction-label">%50</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="50" id="user-prediction-range" class="range" />
+                  <div class="slider-scale">
+                    <span>%0 Tamamen İnsan</span>
+                    <span>%50 Kararsız</span>
+                    <span>%100 Tamamen YZ</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field mt-16">
+                <label for="user-reasoning">Neden Böyle Düşünüyorsunuz?</label>
+                <textarea
+                  id="user-reasoning"
+                  class="textarea"
+                  rows="5"
+                  placeholder="Örn: Cümle uzunlukları çok düzenli, 'bununla birlikte' ve 'sonuç olarak' kalıpları sık kullanılmış, kişisel duygu az..."
+                ></textarea>
+                <span class="field-hint">Analiz sonunda sistemin gerekçe paragrafı, sizin tahmin ve gerekçenizle doğrudan karşılaştırılır.</span>
+              </div>
+
+              <div class="field mt-16">
+                <label for="analysis-title">Metin Başlığı <span class="req-star">*</span></label>
+                <input type="text" id="analysis-title" class="input" required placeholder="Örn.: Çocukluk Anıları Denemesi (zorunlu)" />
+                <span class="field-hint">Analizinizi geçmişte kolayca bulabilmeniz için metne bir başlık vermeniz zorunludur.</span>
+              </div>
+
+              <button class="btn btn-primary btn-lg mt-16" style="width:100%;" id="run-analysis-btn">
+                Analizi Başlat
+              </button>
+
+              <div class="loading-bar" id="analysis-loading">
+                <div class="spinner"></div>
+                <span id="analysis-loading-text">Analiz yapılıyor...</span>
+              </div>
+
+              <div class="callout callout-info mt-16" style="font-size:12px;">
+                <strong>Otomatik Temizleme Aktif:</strong>
+                Sınıflandırma tamamlandıktan sonra bu giriş ekranı bir sonraki metin için otomatik olarak temizlenir; tamamlanan analizleriniz <strong>Geçmiş</strong> bölümünde başlığıyla saklanır.
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Latest History Preview -->
+          <div class="card mt-20">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Son Analizleriniz</h2>
+                <p class="card-desc">Tüm analiz ve karşılaştırma kayıtlarını görmek için <strong>Geçmiş</strong> sekmesini açabilirsiniz.</p>
+              </div>
+              <button class="btn btn-sm btn-soft" id="goto-history-from-input">Tüm Geçmişi Gör</button>
+            </div>
+            <div id="history-container"></div>
+          </div>
+        </section>
+
+        <!-- MODULE 2: SÖZCÜK VARLIĞI ANALİZİ -->
+        <section class="module-panel" id="panel-lexical">
+          <div id="lexical-content"></div>
+        </section>
+
+        <!-- MODULE 3: CÜMLE VE ANLATIM ANALİZİ -->
+        <section class="module-panel" id="panel-sentence">
+          <div id="sentence-content"></div>
+        </section>
+
+        <!-- MODULE 4: ANLATIM VE ÖZGÜNLÜK ANALİZİ -->
+        <section class="module-panel" id="panel-expression">
+          <div id="expression-content"></div>
+        </section>
+
+        <!-- MODULE 5: İNSAN-YAPAY ZEKÂ METİN SINIFLANDIRMA -->
+        <section class="module-panel" id="panel-classification">
+          <div id="classification-content"></div>
+        </section>
+
+        <!-- MODULE 6: KARŞILAŞTIRMALI METİN ANALİZİ -->
+        <section class="module-panel" id="panel-compare">
+          <div class="card mb-16">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">İki Metni Karşılaştır</h2>
+                <p class="card-desc">Kayıtlı analizlerden seçin veya yeni iki metin girerek kelime çeşitliliği, cümle yapısı ve anlamsal benzerliği karşılaştırın.</p>
+              </div>
+              <button class="btn btn-primary" id="run-compare-btn">Karşılaştırmayı Çalıştır</button>
+            </div>
+            <div class="field mb-12">
+              <label for="compare-title">Karşılaştırma Başlığı <span class="req-star">*</span></label>
+              <input type="text" id="compare-title" class="input" required placeholder="Örn.: Edebi Deneme vs. Yapay Zekâ Metni (zorunlu)" />
+            </div>
+            <div class="grid grid-2">
+              <div>
+                <div class="field">
+                  <label for="compare-select-a">Metin A (Geçmişten Seç)</label>
+                  <select id="compare-select-a" class="select"></select>
+                </div>
+                <textarea id="compare-text-a" class="textarea" rows="6" placeholder="Metin A içeriği..."></textarea>
+              </div>
+              <div>
+                <div class="field">
+                  <label for="compare-select-b">Metin B (Geçmişten Seç)</label>
+                  <select id="compare-select-b" class="select"></select>
+                </div>
+                <textarea id="compare-text-b" class="textarea" rows="6" placeholder="Metin B içeriği..."></textarea>
+              </div>
+            </div>
+            <div class="loading-bar" id="compare-loading">
+              <div class="spinner"></div>
+              <span id="compare-loading-text">Metinler karşılaştırılıyor...</span>
+            </div>
+          </div>
+          <div id="compare-results"></div>
+        </section>
+
+        <!-- DEDICATED MODULE: GEÇMİŞ -->
+        <section class="module-panel" id="panel-history">
+          <div id="history-module-content"></div>
+        </section>
+
+        <!-- MODULE 7: ÖĞRENCİ TUTUM VE DEĞERLENDİRME -->
+        <section class="module-panel" id="panel-survey">
+          <div id="survey-content"></div>
+        </section>
+
+        <!-- MODULE 8: RAPORLAMA VE SONUÇ EKRANI -->
+        <section class="module-panel" id="panel-report">
+          <div id="report-content"></div>
+        </section>
+
+        <!-- ADMIN PANEL (PASSWORD PROTECTED) -->
+        <section class="module-panel" id="panel-admin">
+          <div id="admin-content"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Native Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav no-print" id="bottom-nav" aria-label="Alt Gezinme">
+      <button class="bottom-nav-item active" data-bnav="input">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span>Giriş</span>
+      </button>
+      <button class="bottom-nav-item" data-bnav="analysis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analiz</span>
+      </button>
+      <button class="bottom-nav-item" data-bnav="classification">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Sonuç</span>
+        <span class="bnav-dot-badge" id="bnav-ai-badge" style="display:none;"></span>
+      </button>
+      <button class="bottom-nav-item" data-bnav="compare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
+        <span>Kıyasla</span>
+      </button>
+      <button class="bottom-nav-item" data-bnav="more">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+        <span>Diğer</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Phone Preview Exit Banner (shown only on desktop phone-frame mode) -->
+  <button class="exit-phone-btn no-print" id="exit-phone-btn">← Masaüstü Görünümüne Dön</button>
+
+  <!-- Mobile Bottom Sheet: "Diğer" Menu -->
+  <div class="sheet-backdrop no-print" id="more-sheet-backdrop">
+    <div class="bottom-sheet" id="more-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Diğer Modüller ve Ayarlar</div>
+      <div class="sheet-list">
+        <button class="sheet-item" data-sheet-module="history">
+          <span class="sheet-icon">↺</span>
+          <div>
+            <strong>Geçmiş (Analiz &amp; Karşılaştırma)</strong>
+            <span>Başlıklı tüm önceki kayıtlarınız</span>
+          </div>
+          <span class="pill" id="sheet-history-badge">0</span>
+        </button>
+        <button class="sheet-item" data-sheet-module="survey">
+          <span class="sheet-icon">📋</span>
+          <div>
+            <strong>7. Öğrenci Tutum Anketi</strong>
+            <span>10 Likert + 1 açık uçlu soru ve grafikler</span>
+          </div>
+          <span class="pill" id="sheet-survey-badge">0</span>
+        </button>
+        <button class="sheet-item" data-sheet-module="report">
+          <span class="sheet-icon">📄</span>
+          <div>
+            <strong>8. Raporlama ve Excel Dışa Aktarım</strong>
+            <span>Otomatik rapor, gerekçe paragrafı, PDF/Excel</span>
+          </div>
+        </button>
+        <button class="sheet-item" id="sheet-switch-user-btn">
+          <span class="sheet-icon">👤</span>
+          <div>
+            <strong>Kullanıcı Değiştir / Yeni Öğrenci</strong>
+            <span>Yeni ad, soyad, sınıf ve zorunlu anket girişi</span>
+          </div>
+        </button>
+        <button class="sheet-item" id="sheet-api-btn">
+          <span class="sheet-icon">✨</span>
+          <div>
+            <strong>Gemini API Ayarları</strong>
+            <span id="sheet-api-sub">Yerel Ön Analiz Modu</span>
+          </div>
+        </button>
+        <button class="sheet-item" id="sheet-install-btn">
+          <span class="sheet-icon">📲</span>
+          <div>
+            <strong>Telefona Uygulama Olarak Kur</strong>
+            <span>Ana ekrana ekle (iPhone &amp; Android)</span>
+          </div>
+        </button>
+        <button class="sheet-item" id="sheet-excel-btn">
+          <span class="sheet-icon">📊</span>
+          <div>
+            <strong>Excel Araştırma Raporu İndir</strong>
+            <span>Tüm verileri çok sayfalı .xls olarak kaydet</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal -->
+  <div class="modal-backdrop no-print" id="install-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="card-title" style="font-size:17px;">Telefona Uygulama Olarak Kur (PWA)</h2>
+          <p class="card-desc">MetinAnaliz Lab, mağazaya gerek olmadan gerçek bir mobil uygulama gibi ana ekranınıza eklenebilir.</p>
+        </div>
+        <button class="modal-close" id="close-install-modal-btn" aria-label="Kapat">×</button>
+      </div>
+      <div id="pwa-native-install-wrap" style="display:none;" class="mb-12">
+        <button class="btn btn-primary btn-lg" style="width:100%;" id="pwa-install-btn">Uygulamayı Şimdi Yükle</button>
+      </div>
+      <div class="finding-list">
+        <div class="finding-item">
+          <div class="finding-head"><strong>Android (Chrome)</strong><span class="pill pill-teal">Tam Ekran</span></div>
+          <div class="finding-note">Sağ üstteki <strong>⋮</strong> menüsüne dokunun → <strong>"Uygulamayı yükle"</strong> veya <strong>"Ana ekrana ekle"</strong> seçeneğini seçin.</div>
+        </div>
+        <div class="finding-item">
+          <div class="finding-head"><strong>iPhone / iPad (Safari)</strong><span class="pill pill-indigo">iOS Uyumlu</span></div>
+          <div class="finding-note">Alt ortadaki <strong>Paylaş (□↑)</strong> simgesine dokunun → <strong>"Ana Ekrana Ekle"</strong> seçeneğine basın.</div>
+        </div>
+        <div class="finding-item">
+          <div class="finding-head"><strong>Offline &amp; HTTPS Notu</strong><span class="pill pill-amber">Bilgi</span></div>
+          <div class="finding-note">Kurulum (PWA) ve çevrimdışı önbellekleme için klasörü ücretsiz bir statik sunucuya (ör. Netlify, Vercel, GitHub Pages) veya yerel HTTPS/localhost adresine yüklemeniz gerekir.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gemini API Settings Modal -->
+  <div class="modal-backdrop" id="api-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="card-title" style="font-size:17px;">Gemini API Ayarları</h2>
+          <p class="card-desc">Canlı Türkçe dilbilim, kalibre edilmiş sınıflandırma ve PDF okuma için API anahtarınızı ekleyin.</p>
+        </div>
+        <button class="modal-close" id="close-api-modal-btn" aria-label="Kapat">×</button>
+      </div>
+
+      <div class="field">
+        <label for="api-key-input">Gemini API Anahtarı</label>
+        <input type="password" id="api-key-input" class="input mono" placeholder="AIza..." autocomplete="off" />
+        <span class="field-hint">Anahtar yalnızca bu tarayıcının yerel belleğinde (<code>localStorage</code>) saklanır. Public web sitesi dağıtımı için <code>gemini_backend_example.py</code> sunucu kodunu kullanın.</span>
+      </div>
+
+      <div class="field">
+        <label for="api-model-select">Dil Analiz ve Rapor Modeli</label>
+        <select id="api-model-select" class="select"></select>
+        <span class="field-hint">Sınıflandırma Modülü (5) otomatik olarak <code>gemini-decision-2</code> (Decisions API) çağırır; erişilemezse seçili modelle devam eder.</span>
+      </div>
+
+      <div class="flex-between mt-16">
+        <div class="flex-row">
+          <button class="btn" id="test-api-btn">Bağlantıyı Test Et</button>
+          <button class="btn btn-danger" id="clear-api-btn">Anahtarı Sil</button>
+        </div>
+        <button class="btn btn-primary" id="save-api-btn">Kaydet</button>
+      </div>
+
+      <div id="api-test-result" class="mt-12" style="font-size:12.5px;"></div>
+    </div>
+  </div>
+
+  <!-- Admin Password Modal -->
+  <div class="modal-backdrop no-print" id="admin-auth-modal">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-head">
+        <div>
+          <h2 class="card-title" style="font-size:17px;">Yönetici Paneli Girişi</h2>
+          <p class="card-desc">Anonim anket ortalamalarını ve ilgi alanı (konu) dağılımlarını görmek için yönetici şifresini girin.</p>
+        </div>
+        <button class="modal-close" id="close-admin-auth-btn" aria-label="Kapat">×</button>
+      </div>
+      <form id="admin-auth-form">
+        <div class="field">
+          <label for="admin-password-input">Yönetici Şifresi</label>
+          <input type="password" id="admin-password-input" class="input mono" placeholder="Şifreyi giriniz..." autocomplete="off" required />
+        </div>
+        <div id="admin-auth-error" style="color:var(--danger);font-size:12.5px;margin-bottom:10px;display:none;"></div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Giriş Yap</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Profile Quick Modal (Switch user / Edit info) -->
+  <div class="modal-backdrop no-print" id="profile-modal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <div>
+          <h2 class="card-title" style="font-size:17px;">Kullanıcı Profili</h2>
+          <p class="card-desc">Aktif öğrenci bilgisi ve hızlı kullanıcı değiştirme.</p>
+        </div>
+        <button class="modal-close" id="close-profile-modal-btn" aria-label="Kapat">×</button>
+      </div>
+      <div id="profile-modal-info" class="callout mb-16"></div>
+      <div class="flex-between">
+        <button class="btn" id="profile-new-user-btn">Yeni Kullanıcı / Öğrenci Girişi</button>
+        <button class="btn btn-primary" id="profile-ok-btn">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First-Time Mandatory Onboarding Overlay (Profile -> Mandatory 11-Q Survey) -->
+  <div class="onboarding-overlay no-print" id="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="onboard-title">
+    <div class="onboarding-card">
+      <div class="onboarding-header">
+        <div class="brand-mark" style="width:42px;height:42px;font-size:21px;">M</div>
+        <div>
+          <h2 id="onboard-title" style="margin:0;font-size:19px;letter-spacing:-0.02em;">MetinAnaliz Lab'a Hoş Geldiniz</h2>
+          <p id="onboard-subtitle" style="margin:2px 0 0;font-size:12.5px;color:var(--text-muted);">Başlamadan önce lütfen bilgilerinizi girin ve öğrenci tutum anketini tamamlayın.</p>
+        </div>
+      </div>
+
+      <div class="step-indicator">
+        <div class="step-chip active" id="step-chip-1">1. Öğrenci Bilgileri</div>
+        <div class="step-chip" id="step-chip-2">2. Tutum Anketi (Zorunlu)</div>
+      </div>
+
+      <!-- Step 1: Name, Surname, Grade -->
+      <form id="onboarding-profile-form">
+        <div class="grid grid-2">
+          <div class="field">
+            <label for="ob-name">Ad <span class="req-star">*</span></label>
+            <input type="text" id="ob-name" class="input" required placeholder="Örn.: Deniz" autocomplete="given-name" />
+          </div>
+          <div class="field">
+            <label for="ob-surname">Soyad <span class="req-star">*</span></label>
+            <input type="text" id="ob-surname" class="input" required placeholder="Örn.: Yılmaz" autocomplete="family-name" />
+          </div>
+        </div>
+        <div class="field mt-12">
+          <label for="ob-grade">Sınıf / Düzey <span class="req-star">*</span></label>
+          <select id="ob-grade" class="select" required>
+            <option value="">Lütfen sınıfınızı seçin...</option>
+            <option>5. Sınıf</option>
+            <option>6. Sınıf</option>
+            <option>7. Sınıf</option>
+            <option>8. Sınıf</option>
+            <option>9. Sınıf</option>
+            <option>10. Sınıf</option>
+            <option>11. Sınıf</option>
+            <option>12. Sınıf</option>
+            <option>Üniversite 1</option>
+            <option>Üniversite 2</option>
+            <option>Üniversite 3</option>
+            <option>Üniversite 4</option>
+            <option>Lisansüstü</option>
+            <option>Öğretmen / Araştırmacı</option>
+          </select>
+        </div>
+        <div class="callout mt-12" style="font-size:12.5px;">
+          Bilgileriniz ve anket yanıtlarınız araştırma ortalamalarını oluşturmak amacıyla kaydedilir.
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg mt-16" style="width:100%;">
+          Devam Et — Öğrenci Tutum Anketine Geç →
+        </button>
+      </form>
+
+      <!-- Step 2: Mandatory 11-Question Survey -->
+      <form id="onboarding-survey-form" style="display:none;">
+        <div class="onboard-survey-scroll" id="onboard-survey-list"></div>
+        <div id="ob-survey-error" style="color:var(--danger);font-size:12.5px;margin-top:8px;display:none;"></div>
+        <div class="flex-between mt-16" style="gap:10px;">
+          <button type="button" class="btn" id="ob-back-btn">← Geri</button>
+          <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">Anketi Kaydet ve Uygulamaya Başla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="turkish-nlp.js"></script>
+  <script src="gemini-service.js"></script>
+  <script src="charts.js"></script>
+  <script src="export-excel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

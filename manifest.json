@@ -1,0 +1,26 @@
+{
+  "name": "MetinAnaliz Lab — Türkçe Metin & Yapay Zekâ Analizi",
+  "short_name": "MetinAnaliz",
+  "description": "Türkçe metinlerin dilsel özelliklerini, özgünlüğünü ve insan/yapay zekâ olasılıklarını Gemini API ile analiz eden mobil uyumlu araştırma uygulaması.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f7f9",
+  "theme_color": "#0f766e",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
